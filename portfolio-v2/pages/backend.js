@@ -5,7 +5,9 @@ async function post(data){
     headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(25000),
     body:JSON.stringify(data)})
   if(!r.ok)throw Error('Unavailable')
-  return r.json()
+  const result=await r.json()
+  if(data.kind!=='chat' && result.accepted!==true)throw Error('Unconfirmed submission')
+  return result
 }
 if(/^https:\/\/[a-z0-9-]+\.supabase\.co\/functions\/v1\/portfolio$/.test(remote)){
   const projectsSeen=new Set(), eventsSeen=new Set()
@@ -24,17 +26,22 @@ if(/^https:\/\/[a-z0-9-]+\.supabase\.co\/functions\/v1\/portfolio$/.test(remote)
     if(sharing)form.querySelector('#summary').textContent=[...projectsSeen,...eventsSeen].join(' · ')||'No actions yet.'
     const reset=()=>{sharing=false;projectsSeen.clear();eventsSeen.clear();modal.close();share.textContent='Share visit summary'}
     form.querySelector('#cancel').onclick=reset
+    const cancel=form.querySelector('#cancel')
+    const submit=form.querySelector('.primary')
+    if(sharing)cancel.textContent='Discard'
+    modal.oncancel=e=>{e.preventDefault();if(!submit.disabled)reset()}
     const id=crypto.randomUUID()
     form.onsubmit=async e=>{
       e.preventDefault()
       if(!sharing){sharing=true;share.textContent='Review or discard visit summary';modal.close();return}
-      form.querySelector('.primary').disabled=true
+      if(submit.disabled)return
+      submit.disabled=cancel.disabled=city.disabled=true
       try{
         await post({kind:'visit',consent:true,id,city:city.value.trim(),projects:[...projectsSeen],actions:[...eventsSeen]})
         reset();share.textContent='Summary submitted'
       }catch{
-        form.querySelector('[role=status]').textContent='Could not confirm submission. Check your city or try later.'
-        form.querySelector('.primary').disabled=false
+        form.querySelector('[role=status]').textContent='Could not confirm submission. The database may retain this visit for seven days. Check your city or try later.'
+        submit.disabled=cancel.disabled=city.disabled=false
       }
     }
     modal.showModal()
@@ -79,11 +86,13 @@ if(/^https:\/\/[a-z0-9-]+\.supabase\.co\/functions\/v1\/portfolio$/.test(remote)
     const form=document.querySelector('#contact')
     if(!form)return
     const send=form.querySelector('button'),status=form.querySelector('p')
+    form.elements.email.maxLength=180
     send.textContent='Send inquiry'
     status.textContent='Your message and contact details will be emailed to Ankit.'
     status.setAttribute('role','status')
     form.onsubmit=async e=>{
       e.preventDefault()
+      if(send.disabled)return
       const f=new FormData(form)
       send.disabled=true
       try{
