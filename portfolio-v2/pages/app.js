@@ -127,7 +127,7 @@ function achievements(){return lead('Achievements','SAP','certifications','Three
 `<div class="grid">${certs.map(([t,id,date,info])=>`<article class="card cert"><div class="heading"><b>SAP</b><small>${date}</small></div><h3>SAP Certified – ${t}</h3><p>${info}</p>${link('https://www.credly.com/badges/'+id,'View credential on Credly ↗','accent')}</article>`).join('')}</div>
 ${section('Project results','What I <span>measured</span>')}
 <div class="split">${projects.map(p=>`<article class="card metric" style="--tone:${p[9]}"><div class="heading"><small>${p[0]}</small>${artwork(p[10])}</div><h3>${p[7]}</h3><strong>${p[8]}</strong><p>${p[5]}</p>${link(gh+'/'+p[1]+'#readme','See project notes ↗','accent')}</article>`).join('')}</div>`}
-function services(){return lead('Freelance services','Web, cloud','& AI development','I help individuals and teams build websites, automate workflows and deploy AI applications.')+cards([
+const serviceList=[
  ['HTML & CSS websites','Responsive portfolios, landing pages and business sites with accessible forms and mobile layouts.','Skills'],
  ['Full-stack web development','React and Next.js interfaces connected to Python APIs, PostgreSQL databases and admin dashboards.','Projects'],
  ['Cloud projects & deployment','Docker packaging, GitHub Actions, application hosting and database setup. I can also help prototype projects on Azure, AWS and Google Cloud.','Services'],
@@ -137,7 +137,8 @@ function services(){return lead('Freelance services','Web, cloud','& AI developm
  ['Backend APIs','FastAPI and Django endpoints with validation, documentation and automated tests.','Skills'],
  ['Model optimisation','ONNX inference and quantization with accuracy and latency comparisons.','Chip'],
  ['Website maintenance','Fix broken layouts, troubleshoot integrations and improve loading times.','Services']
- ],link('#Contact','Discuss a project →','accent'))+section('How I work','From idea to delivery')+stats([['01','Scope','Agree on a test case'],['02','Build','Create a prototype'],['03','Evaluate','Measure performance'],['04','Deliver','Document and deploy']])+'<div class="actions">'+link('#Contact','Discuss your project →','btn primary')+'</div>'}
+ ]
+function services(){return lead('Freelance services','Web, cloud','& AI development','I help individuals and teams build websites, automate workflows and deploy AI applications.')+cards(serviceList,link('#Contact','Discuss a project →','accent'))+section('How I work','From idea to delivery')+stats([['01','Scope','Agree on a test case'],['02','Build','Create a prototype'],['03','Evaluate','Measure performance'],['04','Deliver','Document and deploy']])+'<div class="actions">'+link('#Contact','Discuss your project →','btn primary')+'</div>'}
 function contact(){return lead('Contact','Let’s','work together','Based in Odisha, India. Open to AI/ML roles, freelance projects and relocation.')+`<div class="split"><article class="panel"><h3>Direct contact & channels</h3><p>Email</p><div class="row">${link('mailto:'+email,email)}<button class="pill" data-copy="${email}">Copy email</button></div><p>Professional profiles</p>${social}</article><form class="panel" id="contact"><h3>Send an inquiry</h3><label>Your name *<input name="person" required maxlength="90"></label><label>Email address *<input name="email" type="email" required></label><label>Subject<input name="subject" maxlength="120"></label><label>Message *<textarea name="message" rows="4" required maxlength="1200"></textarea></label><button class="btn primary">Open email draft ${icon('Arrow')}</button><p>Review and send the draft in your email app.</p></form></div>`}
 let pending=''
 const pages={Home:home,About:about,Skills:skills,Projects:work,Achievements:achievements,Services:services,Contact:contact}
@@ -156,20 +157,6 @@ if(name==='Projects'&&pending){$('input[type=search]').value=pending;pending='';
 $('footer').innerHTML=`<div class="footerPitch"><div><small class="row"><i class="live"></i>Available for work</small><h2>Have a project <span>in mind?</span></h2><p>Send me a short brief or a question about my work.</p></div>${link('mailto:'+email,email+' '+icon('Arrow'),'btn primary')}</div>
 <div class="footerNav">${brand}<div class="row">${tabs.map(t=>link('#'+t,t)).join('')}</div>${social}</div>
 <div class="heading copyright"><span>© ${new Date().getFullYear()} Ankit Dash · Odisha, India</span><button class="icon" id="top">Back to top ↑</button></div>`
-const head=`<div class="heading"><img src="${photo}" alt=""><b>Ankit’s Assistant</b><button aria-label="Dismiss" class="dismiss">${icon('Close')}</button></div>`
-$('aside').innerHTML=`<div class="tip">${head}<p>Have questions about my projects, skills or resume? Chat with me!</p></div><section class="chat" hidden>${head}<div class="thread" aria-live="polite"><p>Hi! Ask about Ankit’s projects, skills, internships or availability.</p></div><div class="row">${['Top projects','Core skills','Resume','Contact details'].map(t=>`<button class="pill" data-ask="${t}">${t}</button>`).join('')}</div><form><input required maxlength="220" placeholder="Ask about Ankit…" aria-label="Question"><button aria-label="Send question">${icon('Arrow')}</button></form></section><button class="launcher" aria-label="Open chatbot">${icon('Chat')}<i class="live"></i></button>`
-function hideTip(){$('.tip').hidden=true}
-setTimeout(hideTip,6500)
-function chat(open){hideTip();$('.chat').hidden=!open;$('.launcher').ariaLabel=open?'Close chatbot':'Open chatbot';$('.launcher').innerHTML=open?icon('Close'):icon('Chat')+'<i class="live"></i>';if(open)$('.chat input').focus()}
-function answer(q){
-if(!q.trim())return
-const box=$('.thread'), msg=document.createElement('p');msg.className='ask';msg.textContent=q;box.append(msg)
-let p=projects.find(p=>q.toLowerCase().includes(p[0].toLowerCase()))||(/sleep/i.test(q)?projects[4]:/shadow/i.test(q)?projects[6]:/malware/i.test(q)?projects[7]:null)
-let upcoming=ongoing.find(t=>q.toLowerCase().includes(t[0].toLowerCase()))
-let result=upcoming?upcoming[1]:/ongoing|upcoming/i.test(q)?ongoing.map(t=>t[0]).join(', '):/sap|certification/i.test(q)?'Ankit has three SAP certifications. '+link('#Achievements','View credentials →','accent'):/resume|cv/i.test(q)?link(resume,'View Ankit’s resume ↗','accent'):/contact|email|hire|availab/i.test(q)?'Ankit is open to AI/ML roles and freelance projects. '+link('#Contact',email,'accent'):/skill|stack|python/i.test(q)?'Ankit works with Python, SQL, PyTorch, LangGraph, FastAPI and Docker. '+link('#Skills','All skills →','accent'):/experience|intern/i.test(q)?'Ankit’s six internships include Infosys Springboard, Labmentix, Infotact Solutions, The Developers Arena, ApexDevs and EdiGlobe. '+link('#About','Experience →','accent'):/college|degree|education|cgpa/i.test(q)?'B.Tech CSE at Centurion University, graduating July 2027. CGPA through semester 6 is 8.48/10.':p?p[4]+' '+p[5]+' '+link(gh+'/'+p[1],'Code ↗','accent'):/project|work|portfolio/i.test(q)?'Explore Community SOS, Auralis, OmniSight and five more featured projects. '+link('#Projects','All projects →','accent'):'I can answer questions about Ankit’s portfolio. Try a project name, skills, education or internships.'
-let response=document.createElement('p');response.innerHTML=result;box.append(response);box.scrollTop=box.scrollHeight;$('.chat input').value=''
-}
-$('.chat form').onsubmit=e=>{e.preventDefault();answer($('.chat input').value)}
 document.addEventListener('click',async e=>{
 const a=e.target.closest('a'),b=e.target.closest('button')
 if(a&&a.hash&&a.origin===location.origin){chat(false);hideTip();if(a.hash===location.hash)render()}
