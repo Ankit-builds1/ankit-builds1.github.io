@@ -36,7 +36,17 @@ test('only a daily digest reaches rate limiting and only an answer reaches the v
  assert.match(calls[0][1].fingerprint,/^[a-f0-9]{64}$/)
  assert.ok(!JSON.stringify(calls).includes('192.0.2.4'))
 })
+test('mail off prevents visit storage, quota usage and contact delivery',async()=>{
+ env.RESEND_API_KEY='fixture'
+ let count=0
+ globalThis.fetch=()=>{count++;return Response.json(true)}
+ const r=await ask({kind:'visit',consent:true,city:'',actions:[],projects:[],id:crypto.randomUUID()})
+ assert.equal(r.status,503)
+ assert.equal((await ask({kind:'contact',name:'Test',email:'test@example.org',subject:'Test',message:'Test'})).status,503)
+ assert.equal(count,0)
+})
 test('a visitor cannot select recipients or add GPS data',async()=>{
+ env.PORTFOLIO_MAIL_ENABLED='true'
  Object.assign(env,{MAIL_FROM:'from@example.org',ALERT_EMAIL:'owner@example.org',RESEND_API_KEY:'fixture'})
  const calls=[]
  globalThis.fetch=(url,opts)=>{calls.push(JSON.parse(opts.body));return Response.json(true)}
@@ -48,7 +58,7 @@ test('a visitor cannot select recipients or add GPS data',async()=>{
 })
 for(const [status,expected] of [[200,1],[403,2],[422,2],[429,1],[500,1]]){
  test('mail routing after HTTP '+status,async()=>{
-  Object.assign(env,{MAIL_FROM:'from@example.org',ALERT_EMAIL:'owner@example.org',
+  Object.assign(env,{PORTFOLIO_MAIL_ENABLED:'true',MAIL_FROM:'from@example.org',ALERT_EMAIL:'owner@example.org',
     ALERT_EMAIL_BACKUP:'backup@example.org',RESEND_API_KEY:'fixture'})
   const calls=[]
   globalThis.fetch=(url,opts)=>{
