@@ -41,8 +41,26 @@ test('visit requires consent, only sends whitelisted fields',()=>{
 })
 test('profile retrieval includes requested evidence',()=>{
  assert.equal(titles.length,8)
+ assert.match(contextFor('Where is Ankit based?',facts),/based in Bhubaneswar, Odisha/)
  assert.ok(contextFor('Auralis',facts).includes('4.78'))
  assert.doesNotMatch(facts.join(''),/\+91[ -]?\d{5}/)
+})
+test('provider settings stay separate and only final responses reach the visitor',async()=>{
+ const models={NVIDIA_MODEL:'nvidia/nemotron-3.5-lightning-30b-a3b',GROQ_MODEL:'openai/gpt-oss-20b',GEMINI_MODEL:'gemini-3.1-flash-lite'}
+ const messages=[]
+ const r=await route('Where is Ankit based?',facts,k=>models[k]||'fixture',async(_,options)=>{
+  messages.push(JSON.parse(options.body))
+  if(messages.length===1)return Response.json({choices:[{message:{content:'<think>internal</think>'}}]})
+  if(messages.length===2)return new Response(null,{status:429})
+  return success()
+ })
+ assert.equal(r.provider,'Gemini')
+ assert.equal(r.answer,'ok')
+ assert.equal(messages[0].chat_template_kwargs.enable_thinking,false)
+ assert.equal(messages[1].reasoning_effort,'low')
+ assert.equal(messages[1].include_reasoning,false)
+ assert.equal(messages[2].chat_template_kwargs,undefined)
+ assert.equal(messages[2].reasoning_effort,undefined)
 })
 test('long chat and injected recipient are rejected or stripped',()=>{
  assert.equal(validate({kind:'chat',consent:true,question:'z'.repeat(601)},titles),null)
