@@ -18,13 +18,25 @@ async function rpc(name:string,body:Record<string,unknown>){
   return await r.json()
 }
 async function mail(subject:string,text:string,id?:string,reply?:string){
-  const headers:Record<string,string>={"Content-Type":"application/json",Authorization:"Bearer "+required("RESEND_API_KEY")}
-  if(id)headers["Idempotency-Key"]=id
-  const result=await fetch("https://api.resend.com/emails",{
-    method:"POST",headers,redirect:"error",signal:AbortSignal.timeout(5000),
-    body:JSON.stringify({from:required("MAIL_FROM"),to:[required("ALERT_EMAIL")],subject,text,reply_to:reply})
-  })
-  if(!result.ok)throw new Error("Email unavailable")
+  const primary=required("ALERT_EMAIL")
+  const backup=env("ALERT_EMAIL_BACKUP")?.trim()
+  const attempt=async(to:string,suffix:string)=>{
+    const headers:Record<string,string>={"Content-Type":"application/json",Authorization:"Bearer "+required("RESEND_API_KEY")}
+    if(id)headers["Idempotency-Key"]=id+suffix
+    return await fetch("https://api.resend.com/emails",{
+      method:"POST",headers,redirect:"error",signal:AbortSignal.timeout(5000),
+      body:JSON.stringify({from:required("MAIL_FROM"),to:[to],subject,text,reply_to:reply})
+    })
+  }
+  const first=await attempt(primary,"")
+  if(first.ok)return "primary"
+  // A timeout may mean the first email was accepted. Only reroute explicit rejections.
+  if(backup && backup.toLowerCase()!==primary.toLowerCase() && [400,403,422].includes(first.status)){
+    const retry=await attempt(backup,"-backup")
+    if(retry.ok)return "backup"
+    throw new Error("Backup mail HTTP "+retry.status)
+  }
+  throw new Error("Primary mail HTTP "+first.status)
 }
 async function fingerprint(req:Request){
   const ip=req.headers.get("x-forwarded-for")?.split(",")[0].trim()||"shared"
