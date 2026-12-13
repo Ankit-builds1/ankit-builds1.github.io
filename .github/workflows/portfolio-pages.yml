@@ -1,0 +1,52 @@
+name: Portfolio Pages
+on:
+  workflow_dispatch:
+  push:
+    branches: [portfolio/supabase-integration]
+    paths: ['portfolio-v2/**', '.github/workflows/portfolio-pages.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check frontend, provider routing and public assets
+        working-directory: portfolio-v2
+        run: |
+          node prepare.mjs
+          git diff --exit-code -- supabase/functions/portfolio/profile.mjs
+          node --check pages/app.js
+          node --check pages/config.js
+          node --check pages/backend.js
+          node --check supabase/functions/portfolio/index.ts
+          node --test tests/*.test.mjs
+          test -s ../public/me.jpg && test -s ../public/resume.pdf || exit 1
+          cp ../public/me.jpg ../public/resume.pdf pages/
+          touch pages/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: portfolio-v2/pages
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - uses: actions/deploy-pages@v4
+        id: deployment
