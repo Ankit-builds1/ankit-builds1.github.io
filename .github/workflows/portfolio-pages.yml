@@ -10,12 +10,13 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
+          package-manager-cache: false
       - name: Check frontend, provider routing and public assets
         working-directory: portfolio-v2
         run: |
@@ -24,8 +25,8 @@ jobs:
           node --check pages/app.js
           node --check pages/config.js
           node --check pages/backend.js
-          node --check supabase/functions/portfolio/index.ts
-          node --test tests/*.test.mjs
+          # HTTP tests import and exercise the TypeScript handler directly.
+          node --experimental-strip-types --test tests/*.test.mjs
           test -s ../public/me.jpg && test -s ../public/resume.pdf || exit 1
           cp ../public/me.jpg ../public/resume.pdf pages/
           touch pages/.nojekyll
