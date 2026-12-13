@@ -23,6 +23,8 @@ The tests mock the database, model and mail APIs. Regenerate the public profile 
 
 ## Behavior and limits
 
+Mail starts disabled. Keep PORTFOLIO_MAIL_ENABLED unset while delivery is unverified. The function rejects contact and visit submissions before writing to the database when mail is off. Configure an optional ALERT_EMAIL_BACKUP for explicit provider rejections (HTTP 400, 403 or 422). Requests with uncertain delivery and later bounces do not trigger a duplicate. Verify the authorized sender and recipient before setting PORTFOLIO_MAIL_ENABLED to true in Supabase and window.portfolioMailEnabled to true in pages/config.js.
+
 Cloud chat requires opt-in. Each question tries NVIDIA, Groq, then Gemini, with a five-second timeout per provider. The browser uses the FAQ if all fail. Requests trigger monitoring. State changes trigger best-effort English email alerts. There is no daily polling or automatic key rotation. A failed notification may be missed.
 
 Visitors explicitly start recording in memory, review the summary and decide whether to submit it. City is optional and typed manually. No GPS is requested. Database visit records have a daily cleanup after seven days. Email copies remain in the recipient's inbox until deleted. The application uses salted daily address hashes for short-window quotas. Providers may maintain separate infrastructure logs. Global limits per 24-hour window are 100 cloud questions, 60 shared visits and 10 inquiries. Adjust these to suit provider quotas.
