@@ -56,32 +56,7 @@ if(/^https:\/\/[a-z0-9-]+\.supabase\.co\/functions\/v1\/portfolio$/.test(remote)
     if(a?.textContent.includes('Live demo'))eventsSeen.add('demo')
     if(e.target.closest('.launcher'))eventsSeen.add('chat')
   },true)
-  const faq=answer
-  const choice=document.createElement('label')
-  choice.style.cssText='font-weight:400;font-size:12px'
-  choice.innerHTML='<input type="checkbox" style="display:inline;width:auto"> Use cloud AI. Questions may go to NVIDIA, Groq or Google. Avoid personal information.'
-  document.querySelector('.chat form').after(choice)
-  let busy=false
-  answer=async q=>{
-    if(busy||!q.trim())return
-    if(!choice.querySelector('input').checked)return faq(q)
-    busy=true
-    const box=document.querySelector('.thread')
-    const question=document.createElement('p'),reply=document.createElement('p')
-    question.className='ask';question.textContent=q;reply.textContent='Thinking…'
-    box.append(question,reply);box.scrollTop=box.scrollHeight
-    const input=document.querySelector('.chat form input')
-    input.value='';input.disabled=true
-    try{
-      const result=await post({kind:'chat',consent:true,question:q})
-      if(!result.answer)throw Error('Local fallback')
-      reply.textContent=result.answer
-    }catch{
-      question.remove();reply.remove();faq(q)
-    }finally{
-      input.disabled=false;busy=false;box.scrollTop=box.scrollHeight
-    }
-  }
+  enableCloudChat(post)
   function wireForm(){
     const form=document.querySelector('#contact')
     if(!form)return
