@@ -46,3 +46,21 @@ test('a visitor cannot select recipients or add GPS data',async()=>{
  assert.deepEqual(calls[2].to,['owner@example.org'])
  assert.ok(!JSON.stringify(calls).includes('19.07'))
 })
+for(const [status,expected] of [[200,1],[403,2],[422,2],[429,1],[500,1]]){
+ test('mail routing after HTTP '+status,async()=>{
+  Object.assign(env,{MAIL_FROM:'from@example.org',ALERT_EMAIL:'owner@example.org',
+    ALERT_EMAIL_BACKUP:'backup@example.org',RESEND_API_KEY:'fixture'})
+  const calls=[]
+  globalThis.fetch=(url,opts)=>{
+   if(!url.startsWith('https://api.resend.com/'))return Response.json(true)
+   calls.push([JSON.parse(opts.body).to,opts.headers['Idempotency-Key']])
+   return Response.json({},{status:calls.length===1?status:200})
+  }
+  const id=crypto.randomUUID()
+  const r=await ask({kind:'visit',consent:true,id,city:'',actions:[],projects:[],to:'other@example.org'})
+  assert.equal(r.status,status===200||expected===2?200:503)
+  assert.equal(calls.length,expected)
+  assert.deepEqual(calls[0],[['owner@example.org'],'visit-'+id])
+  if(expected===2)assert.deepEqual(calls[1],[['backup@example.org'],'visit-'+id+'-backup'])
+ })
+}
