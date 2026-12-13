@@ -1,0 +1,58 @@
+/* Keep the composer and controls visible while long answers scroll. */
+.chat:not([hidden]){display:flex;flex-direction:column}
+.chat{width:min(410px,calc(100vw - 36px));height:min(615px,calc(100dvh - 116px));padding:0;overflow:hidden;border-radius:22px;background:var(--bg);box-shadow:0 22px 70px #030a2140,0 3px 12px var(--shade);font-size:14px}
+.guide-head,.composer{flex:none;background:var(--surface)}
+.guide-head{display:flex;align-items:center;gap:9px;padding:14px 15px;border-bottom:1px solid var(--line);background:linear-gradient(115deg,#487afb1e,#8b67ff0d),var(--surface)}
+.guide-head img{width:40px;height:40px;background:var(--well);border:1px solid var(--line)}
+.guide-head div{margin-right:auto;line-height:1.3}
+.guide-head small{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;margin-top:3px}
+.guide-head .live{width:7px;height:7px}
+.guide-head button,.chat form button{width:33px;height:33px;display:grid;place-items:center;border-radius:10px;padding:0;flex:none}
+.guide-head button:hover{background:var(--line)}
+.chat .thread{position:relative;flex:1;min-height:0;max-height:none;margin:0;overflow-y:auto;overscroll-behavior:contain;padding:14px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.turn{margin-bottom:14px}
+.turn:last-child{margin-bottom:0}
+.bubble{background:var(--surface);border:1px solid var(--line);border-radius:5px 16px 16px 16px;padding:14px;line-height:1.5;overflow-wrap:anywhere}
+.thread .bubble p{background:transparent;padding:0;margin:6px 0 0;color:var(--muted);line-height:1.52;font-size:14px}
+.bubble p:first-child{margin-top:0}
+.turn time{display:block;font-size:11px;margin:4px 4px 0;color:var(--muted)}
+.visitor .bubble{margin-left:auto;width:fit-content;max-width:90%;color:white;background:#265bd4;border-radius:16px 5px 16px 16px;padding:9px 13px;white-space:pre-wrap}
+.visitor time{text-align:right}
+.guide-entry,.suggest{border-top:1px solid var(--line);padding-top:12px;margin-top:13px}
+.guide-entry:first-child{border:0;margin:0;padding:0}
+.thread .bubble .stack{font-size:12px;color:var(--blue);word-spacing:3px}
+.guide-links,.suggest div{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.guide-links a,.suggest button{padding:7px 10px;border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:600;line-height:1.4;color:var(--ink);background:var(--well);min-height:34px}
+.guide-links a{color:var(--blue)}
+.bubble>.guide-links a:first-child{color:white;background:#265bd4}
+.suggest strong{font-size:12px;color:var(--muted)}
+.suggest button:hover,.guide-links a:hover{border-color:var(--blue);background:#5089ff19}
+.composer{border-top:1px solid var(--line);padding:12px 15px}
+.chat .composer form{display:flex;align-items:center;gap:6px;padding:5px 6px 5px 12px;margin:0;border-radius:14px;border:1px solid var(--line);background:var(--well)}
+.composer form:focus-within{border-color:var(--blue)}
+.chat .composer form input{padding:5px 0;border:0;background:transparent;min-width:0;flex:1;margin:0;outline:0;box-shadow:none;font-size:14px}
+.chat .composer form button{color:white;background:#265bd4}
+.chat .composer form button:disabled{opacity:.48;cursor:default}
+.cloud:not([hidden]){display:flex;align-items:flex-start;gap:8px;margin:10px 0 0;font-size:11.5px;line-height:1.4;color:var(--muted);cursor:pointer;font-weight:400}
+.chat .cloud input{flex:none;margin:2px 0 0;width:15px;height:15px;accent-color:#265bd4}
+.chat [hidden]{display:none}
+.chat:has(.turn:only-child){height:auto}
+.chat:has(.turn:only-child) .thread{flex:0 1 auto}
+.suggest div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.suggest button{text-align:left;min-height:39px}
+.guide-entry details{margin-top:7px;font-size:13px}
+.guide-entry summary{color:var(--blue);cursor:pointer;font-weight:600}
+@media(max-width:365px){.suggest button{padding:6px;font-size:11.5px}}
+@media(max-width:540px){
+  .chat{width:calc(100vw - 24px);right:-4px;bottom:67px;height:min(660px,calc(100dvh - 94px));max-height:calc(100dvh - 94px)}
+  .chat .thread{padding:11px}
+  .bubble{padding:12px}
+  .guide-head{padding:11px;gap:6px}
+  .chat .composer form input{font-size:16px}
+  .suggest button,.guide-links a{min-height:37px}
+}
+@media(max-height:500px){
+  .chat{bottom:-10px;height:calc(100dvh - 22px);max-height:none;z-index:2}
+  .guide-head,.composer{padding:6px 10px}
+  .guide-head small{display:none}
+}
