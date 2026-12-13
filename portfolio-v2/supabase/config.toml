@@ -1,0 +1,3 @@
+project_id = "ankit-portfolio"
+[functions.portfolio]
+verify_jwt = false
