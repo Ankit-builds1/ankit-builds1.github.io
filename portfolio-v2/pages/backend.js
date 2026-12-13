@@ -13,7 +13,7 @@ if(/^https:\/\/[a-z0-9-]+\.supabase\.co\/functions\/v1\/portfolio$/.test(remote)
   const share=document.createElement('button')
   share.textContent='Share visit summary'
   share.className='accent'
-  document.querySelector('.copyright').before(share)
+  if(window.portfolioMailEnabled)document.querySelector('.copyright').before(share)
   share.onclick=()=>{
     const modal=document.querySelector('dialog')
     modal.innerHTML='<form><h3>Share this visit?</h3><p>Review the projects and actions you open from now until reload before emailing Ankit. No precise location or chat text. Database copies expire after seven days. Ankit may keep the email until deleted. Contact Ankit to request deletion.</p><p id="summary"></p><label>City (optional)<input maxlength="60" name="city" autocomplete="off"></label><div class="row"><button class="btn primary"></button><button type="button" class="pill" id="cancel">No thanks</button></div><p role="status"></p></form>'
@@ -94,6 +94,8 @@ if(/^https:\/\/[a-z0-9-]+\.supabase\.co\/functions\/v1\/portfolio$/.test(remote)
       finally{send.disabled=false}
     }
   }
-  wireForm()
-  new MutationObserver(wireForm).observe(document.querySelector('main'),{childList:true})
+  if(window.portfolioMailEnabled){
+    wireForm()
+    new MutationObserver(wireForm).observe(document.querySelector('main'),{childList:true})
+  }
 }
