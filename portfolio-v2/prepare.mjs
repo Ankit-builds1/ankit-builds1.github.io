@@ -16,7 +16,7 @@ const skills=array('skillGroups','let category=')
 const journey=array('journey','function timeline')
 const titles=projects.map(p=>p[0])
 const facts=[
-  "Ankit Dash is an AI/ML and generative AI developer in Odisha, India. He is open to roles, relocation and freelance projects. Use Contact to reach him. Education: "+journey.flat().join(' ')+
+  "Ankit Dash is an AI/ML and generative AI developer based in Bhubaneswar, Odisha, India. He is open to roles, relocation and freelance projects. Use Contact to reach him. Education: "+journey.flat().join(' ')+
   " Featured projects: "+titles.join(', ')+". Internships: "+internships.map(i=>i[2]).join(', ')+
   ". SAP certifications: "+certs.map(c=>c[0]).join(', '),
   ...projects.map(p=>[p[0],p[3],p[4],p[5]].join(' ')),
