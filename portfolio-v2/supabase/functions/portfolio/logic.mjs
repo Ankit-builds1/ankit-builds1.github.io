@@ -21,10 +21,14 @@ export async function route(question, facts, env, send=fetch, timeout=5000) {
       continue
     }
     const signal=AbortSignal.timeout(timeout)
+    const options=provider==='NVIDIA' && model.startsWith('nvidia/nemotron-3.5-')
+      ? {chat_template_kwargs:{enable_thinking:false}}
+      : provider==='Groq' && model.startsWith('openai/gpt-oss-')
+        ? {reasoning_effort:'low',include_reasoning:false} : {}
     try {
       const res=await send(url,{method:'POST',signal,redirect:'error',
         headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
-        body:JSON.stringify({model,stream:false,max_tokens:280,messages:[
+        body:JSON.stringify({model,stream:false,...options,max_tokens:provider==='Groq'?600:320,messages:[
           {role:'system',content:instructions},{role:'user',content:question}
         ]})})
       if(!res.ok) {
@@ -33,7 +37,7 @@ export async function route(question, facts, env, send=fetch, timeout=5000) {
         continue
       }
       const answer=(await res.json()).choices?.[0]?.message?.content
-      if(typeof answer==='string' && answer.trim()) return {provider,answer:answer.trim().slice(0,2000),failures}
+      if(typeof answer==='string' && answer.trim() && !/<\/?think>/i.test(answer)) return {provider,answer:answer.trim().slice(0,2000),failures}
       failures.push([provider,'empty response'])
     } catch {
       failures.push([provider,signal.aborted?'timeout':'network or response error'])
