@@ -30,7 +30,7 @@ jobs:
           test -s ../public/me.jpg && test -s ../public/resume.pdf || exit 1
           cp ../public/me.jpg ../public/resume.pdf pages/
           touch pages/.nojekyll
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: portfolio-v2/pages
   deploy:
