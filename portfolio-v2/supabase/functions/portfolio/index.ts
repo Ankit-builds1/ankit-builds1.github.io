@@ -68,6 +68,8 @@ Deno.serve(async(req:Request)=>{
     let data
     try{data=validate(JSON.parse(raw+decoder.decode()),titles)}catch{return reply({},400)}
     if(!data)return reply({},400)
+    const mailReady=env("PORTFOLIO_MAIL_ENABLED")==="true" && !!env("RESEND_API_KEY")
+    if(data.kind!=="chat" && !mailReady)return reply({error:"Mail unavailable"},503)
     if(await rpc("allow",{scope:data.kind,fingerprint:await fingerprint(req)})!==true)return reply({},429)
     if(data.kind==="contact"){
       await mail("New portfolio inquiry",
@@ -84,7 +86,7 @@ Deno.serve(async(req:Request)=>{
     }
     const observed=new Date().toISOString()
     const result=await route(data.question,facts,env)
-    if(env("RESEND_API_KEY"))EdgeRuntime.waitUntil((async()=>{
+    if(mailReady)EdgeRuntime.waitUntil((async()=>{
       const revision=await rpc("transition",{provider:result.provider,observed})
       if(revision>0){
         const {subject,text}=alertFor(result)
